@@ -1,0 +1,84 @@
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #1e3c72, #2a5298, #8e2de2);
+    background-size: 300% 300%;
+    animation: gradientMove 12s ease infinite;
+    color: white;
+    min-height: 100vh;
+}
+
+@keyframes gradientMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.main-container {
+    display: flex;
+    padding: 40px;
+    gap: 40px;
+}
+
+.left-panel { width: 60%; }
+
+.right-panel {
+    width: 35%;
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.subtitle { opacity: 0.8; }
+
+.camera-card {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(15px);
+    border-radius: 20px;
+    padding: 20px;
+}
+
+.camera-feed {
+    width: 100%;
+    border-radius: 15px;
+}
+
+.glass-card {
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(20px);
+    padding: 20px;
+    border-radius: 20px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+
+.sentence-box {
+    min-height: 80px;
+    font-size: 22px;
+}
+/* Decorative Flowers */
+.flower {
+    position: fixed;
+    width: 180px;
+    opacity: 0.08;
+    z-index: 0;
+}
+
+.flower1 {
+    top: 40px;
+    left: 260px;
+}
+
+.flower2 {
+    bottom: 40px;
+    right: 40px;
+}
+
+.main {
+    position: relative;
+    z-index: 1;
+}
+
+.sidebar {
+    position: relative;
+    z-index: 2;
+}
