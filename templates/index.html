@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AI Sign Language Translator</title>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+* {margin:0;padding:0;box-sizing:border-box;font-family:'Google Sans',Arial,sans-serif;}
+body {background: linear-gradient(135deg,#0f2027,#203a43,#2c5364); display:flex; height:100vh;color:white;overflow:hidden;}
+.sidebar {width:240px;background:rgba(255,255,255,0.05);backdrop-filter:blur(10px);border-right:1px solid rgba(255,255,255,0.1);padding:25px;display:flex;flex-direction:column;justify-content:space-between;}
+.logo {font-size:20px;font-weight:600;color:#00e5ff;margin-bottom:40px;}
+.menu {list-style:none;}
+.menu li {margin:18px 0;padding:8px;border-radius:8px;cursor:pointer;}
+.menu li:hover {background: rgba(255,255,255,0.1);}
+.logout {padding:10px;text-align:center;border-radius:8px;background:#ff4b4b;cursor:pointer;}
+.main {flex:1;padding:40px;display:flex;flex-direction:column;overflow-y:auto;}
+.header {font-size:26px;margin-bottom:30px;color:#00e5ff;}
+.dashboard {display:flex;gap:30px;flex-wrap:wrap;}
+.card {background:rgba(255,255,255,0.08);backdrop-filter:blur(12px);border-radius:16px;box-shadow:0 0 25px rgba(0,150,255,0.3);padding:20px;}
+.camera-section {flex:2;min-width:500px;}
+.camera-box img {width:100%;}
+.prediction-section {flex:1;min-width:300px;}
+.prediction-box {margin-top:15px;background:rgba(255,255,255,0.1);padding:25px;border-radius:12px;font-size:28px;text-align:center;color:#00e5ff;min-height:90px;display:flex;align-items:center;justify-content:center;}
+button {margin-top:15px;padding:10px;border:none;border-radius:8px;background:#00c6ff;color:white;cursor:pointer;}
+button:hover {background:#0093cc;}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div>
+    <div class="logo">AI Sign Translator</div>
+    <ul class="menu">
+      <li>Dashboard</li>
+      <li>Live Recognition</li>
+      <li>Model Info</li>
+      <li>Settings</li>
+    </ul>
+  </div>
+  <div class="logout" onclick="window.location.href='/'">Logout</div>
+</div>
+
+<div class="main">
+  <div class="header">Sign Language Recognition</div>
+  <div class="dashboard">
+
+    <!-- CAMERA -->
+    <div class="card camera-section">
+      <h3>Live Camera Feed</h3>
+      <div class="camera-box">
+        <img src="{{ url_for('video') }}" id="cameraFeed">
+      </div>
+    </div>
+
+    <!-- PREDICTION -->
+    <div class="card prediction-section">
+      <h3>Current Sign</h3>
+      <div id="prediction" class="prediction-box">Waiting for gesture...</div>
+
+      <h3 style="margin-top:20px;">Sentence</h3>
+      <div id="sentence" class="prediction-box">---</div>
+
+      <button onclick="speakSentence()">🔊 Speak Sentence</button>
+      <button onclick="restartCamera()">🔄 Restart Camera</button>
+    </div>
+
+    <!-- SPEECH -->
+    <div class="card" style="width:100%;">
+      <h3>Speech to Text</h3>
+      <div id="speechOutput" class="prediction-box" style="font-size:20px;color:white;">
+        Click Start to speak...
+      </div>
+      <button id="startSpeechBtn">🎤 Start Listening</button>
+      <button id="stopSpeechBtn">🛑 Stop Listening</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ... your existing HTML content ... -->
+
+<script>
+/* -------- REAL-TIME PREDICTION -------- */
+function updatePrediction() {
+    fetch("/get_prediction").then(r => r.json()).then(data => {
+        document.getElementById("prediction").innerText = data.current_sign;
+        document.getElementById("sentence").innerText = data.sentence;
+    });
+}
+setInterval(updatePrediction, 1000);
+
+/* -------- SPEAK SENTENCE -------- */
+let utterance;
+function speakSentence() {
+    const sentenceText = document.getElementById("sentence").innerText;
+    if (!sentenceText || sentenceText === "---") return;
+
+    if (utterance) window.speechSynthesis.cancel();
+
+    utterance = new SpeechSynthesisUtterance(sentenceText);
+    utterance.lang = "en-US";
+    window.speechSynthesis.speak(utterance);
+}
+
+/* -------- RESTART CAMERA -------- */
+function restartCamera() {
+    fetch("/reset_camera").then(() => {
+        document.getElementById("prediction").innerText = "Waiting for gesture...";
+        document.getElementById("sentence").innerText = "---";
+        document.getElementById("speechOutput").innerText = "Click Start to speak...";
+        window.speechSynthesis.cancel();
+    });
+}
+
+/* -------- SPEECH TO TEXT -------- */
+let recognition, isRecognizing = false;
+const output = document.getElementById("speechOutput");
+const startBtn = document.getElementById("startSpeechBtn");
+const stopBtn = document.getElementById("stopSpeechBtn");
+
+if ('webkitSpeechRecognition' in window) {
+    recognition = new webkitSpeechRecognition();
+    recognition.lang = 'en-US';
+    recognition.continuous = true;
+    recognition.interimResults = true;
+
+    recognition.onresult = function(event) {
+        let transcript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+            transcript += event.results[i][0].transcript;
+        }
+        output.innerText = transcript;
+    };
+
+    recognition.onerror = function(event) {
+        console.error("Speech recognition error:", event.error);
+        isRecognizing = false;
+    };
+
+    recognition.onend = function() {
+        isRecognizing = false;
+    };
+}
+
+startBtn.addEventListener("click", () => {
+    if (!isRecognizing && recognition) {
+        recognition.start();
+        isRecognizing = true;
+        output.innerText = "Listening...";
+    }
+});
+
+stopBtn.addEventListener("click", () => {
+    if (recognition && isRecognizing) {
+        recognition.stop();
+        isRecognizing = false;
+    }
+});
+</script>
+</body>
+</html>
+
+</body>
+</html>

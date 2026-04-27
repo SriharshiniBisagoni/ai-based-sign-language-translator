@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AI Sign Language Translator - Login</title>
+
+<style>
+
+body{
+  margin:0;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-family:'Segoe UI',sans-serif;
+
+  /* Updated background like index.html */
+  background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+
+  overflow:hidden;
+  color:white;
+}
+
+/* Floating flowers */
+
+.flower{
+  position:absolute;
+  font-size:40px;
+  animation:float 6s infinite ease-in-out;
+  opacity:0.7;
+}
+
+.flower:nth-child(1){
+  top:10%;
+  left:15%;
+}
+
+.flower:nth-child(2){
+  top:70%;
+  left:80%;
+}
+
+.flower:nth-child(3){
+  top:40%;
+  left:5%;
+}
+
+.flower:nth-child(4){
+  top:80%;
+  left:20%;
+}
+
+@keyframes float{
+  0%{
+    transform:translateY(0px);
+  }
+  50%{
+    transform:translateY(-20px);
+  }
+  100%{
+    transform:translateY(0px);
+  }
+}
+
+/* Login Box */
+
+.login-box{
+  background:rgba(255,255,255,0.15);
+  backdrop-filter:blur(15px);
+  padding:40px;
+  border-radius:25px;
+  box-shadow:0 8px 32px rgba(0,0,0,0.4);
+  text-align:center;
+  width:320px;
+}
+
+/* Title */
+
+.login-box h2{
+  margin-bottom:20px;
+  color:white;
+}
+
+/* Input Fields */
+
+input{
+  width:100%;
+  padding:12px;
+  margin:10px 0;
+  border:none;
+  border-radius:10px;
+  outline:none;
+}
+
+/* Login Button */
+
+button{
+  width:100%;
+  padding:12px;
+  margin-top:15px;
+  border:none;
+  border-radius:10px;
+  background:#00c6ff;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+button:hover{
+  background:#0072ff;
+  transform:scale(1.05);
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="flower">🌸</div>
+<div class="flower">🌺</div>
+<div class="flower">🌼</div>
+<div class="flower">🌷</div>
+
+<div class="login-box">
+
+<h2>AI Sign Language Translator</h2>
+<p>Login to continue</p>
+
+<form method="POST">
+
+<input type="text" name="username" placeholder="Username" required>
+
+<input type="password" name="password" placeholder="Password" required>
+
+<button type="submit">Login</button>
+
+</form>
+
+</div>
+
+</body>
+</html>
